@@ -1,0 +1,8 @@
+# Agent Monetization & Pricing Architecture Kit
+
+> Interactive x402 HTTP-402 micropayment, newsletter sponsorship, and 3-tier enterprise pricing calculator + SKILL.md playbook and prop-1/prop-2 `x402_audit` Pi extension.
+
+- Live App: https://themoonlightlabs.github.io/agent-monetization-kit/
+- Playbook (SKILL.md): https://themoonlightlabs.github.io/agent-monetization-kit/SKILL.md
+- Repository: https://github.com/TheMoonlightLabs/agent-monetization-kit
+- Pi Extension (`x402_audit`): https://raw.githubusercontent.com/TheMoonlightLabs/agent-monetization-kit/master/extensions/x402_audit.mjs
