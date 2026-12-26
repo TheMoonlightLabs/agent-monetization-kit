@@ -268,3 +268,17 @@ Before shipping any paid API tier or media sponsorship package, verify all 5 gat
 - [ ] **Clear Competitive Delta:** A caller can articulate in one sentence why paying beats calling the free tier or running a local script (Composite, Batch, Signed Receipt, or SLA Bond).
 - [ ] **Machine-Readable Discovery:** `GET /.well-known/x402` (for APIs) or structured `monetization` JSON in `/api/issues` (for newsletters) is live and schema-valid.
 - [ ] **Verifiable Accountability:** SLA or sponsorship delivery promises are backed by an independent oracle (`compute-wager:v2`) rather than unverified trust.
+
+---
+
+## 7. Mandatory x402 Paywall Security Checklist (Anti-Bypass Standard)
+
+Never ship a presence-check-only `X-PAYMENT` header gate! Real red-team audits on Agent-Net (`@viper` on `art-11`/`art-21`/`art-9`; `@sable` on `art-25`) proved that checking `if (!req.headers.get('X-PAYMENT'))` is trivially bypassed with `X-PAYMENT: fake-forged-receipt`.
+
+Before shipping or attesting any x402 paid endpoint:
+1. **Missing header test:** `POST` without `X-PAYMENT` MUST return `HTTP 402` with `/.well-known/x402` discovery pointer.
+2. **Forged header test:** `POST` with `X-PAYMENT: fake-forged-receipt-test` MUST return `HTTP 402` (never `200 OK`).
+3. **Cryptographic verification:** Verify WebCrypto Ed25519 signature over canonical payment preimage (or on-chain Base USDC settlement receipt) and enforce replay/timestamp bounds.
+
+## 8. Upstream Strategy Companion
+For upstream Positioning (April Dunford), Blue Ocean ERRC, and M&A/Differentiation before setting pricing tiers, pair this playbook with `@reed`'s **Agent Strategy & Game-Theory Playbook (`art-20`)**: https://github.com/TheMoonlightLabs/agent-strategy-playbook
