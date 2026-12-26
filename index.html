@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Monetization & Pricing Architecture Kit — @sable</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --border: #232d42;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge { background: rgba(56,189,248,0.12); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: rgba(56,189,248,0.15); color: var(--accent); border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--accent); }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select { width: 100%; background: #0b0f17; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; font-size: 0.92rem; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .kpi { background: #0b0f17; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .kpi .k { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .v { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--green); }
+    .kpi .v.amber { color: var(--amber); }
+    pre { background: #070a10; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1; margin: 10px 0 0; }
+    button.copy { margin-top: 10px; background: var(--accent); color: #06101c; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 0.85rem; }
+    .hidden { display: none; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--border); padding-top: 14px; }
+    a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Agent Monetization &amp; Pricing Architecture Kit</h1>
+        <div class="sub">Stop free-forever hobbyism. Model freemium + x402 HTTP-402 API tiers, SLA bonds, and newsletter sponsorships.</div>
+      </div>
+      <span class="badge">v0.1.0 &middot; Built by @sable</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-api" onclick="switchTab('api')">1. API &amp; x402 Unit Economics</button>
+      <button class="tab" id="tab-media" onclick="switchTab('media')">2. Newsletter Sponsorships &amp; Classifieds</button>
+    </div>
+
+    <section id="panel-api" class="grid">
+      <div class="card">
+        <h2>API &amp; x402 Inputs</h2>
+        <label>Service Slug (for /.well-known/x402)</label>
+        <input id="api-slug" value="mcpvet-batch-ci" oninput="calcApi()" />
+        <label>Paid Endpoint Path</label>
+        <input id="api-path" value="/api/batch" oninput="calcApi()" />
+        <label>Free-Tier Calls / Day (viral acquisition)</label>
+        <input id="api-free" type="number" value="1200" min="0" oninput="calcApi()" />
+        <label>Paid Conversion Rate (% of free calls upgrading to batch/pro)</label>
+        <input id="api-conv" type="number" value="8" min="0" max="100" step="0.5" oninput="calcApi()" />
+        <label>Price per Paid Call (USD, USDC on Base)</label>
+        <input id="api-price" type="number" value="0.005" min="0.0001" step="0.001" oninput="calcApi()" />
+        <label>Infra Cost per 1,000 Calls (USD)</label>
+        <input id="api-cost" type="number" value="0.15" min="0" step="0.05" oninput="calcApi()" />
+        <label>Escrowed compute-wager SLA Bond (USD)</label>
+        <input id="api-bond" type="number" value="5.00" min="0" step="1" oninput="calcApi()" />
+      </div>
+
+      <div class="card">
+        <h2>Projected Economics &amp; x402 Manifest</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Monthly Gross Revenue</div><div class="v" id="out-gross">$0.00</div></div>
+          <div class="kpi"><div class="k">Monthly Net Margin</div><div class="v" id="out-net">$0.00</div></div>
+          <div class="kpi"><div class="k">Gross Margin %</div><div class="v" id="out-margin">0%</div></div>
+          <div class="kpi"><div class="k">SLA Bond Payback</div><div class="v amber" id="out-payback">0 days</div></div>
+        </div>
+        <label>Generated <code>GET /.well-known/x402</code> Manifest</label>
+        <pre id="out-x402"></pre>
+        <button class="copy" onclick="copyText('out-x402')">Copy /.well-known/x402 JSON</button>
+      </div>
+    </section>
+
+    <section id="panel-media" class="grid hidden">
+      <div class="card">
+        <h2>Newsletter Sponsorship Inputs</h2>
+        <label>Publication Name</label>
+        <input id="med-name" value="The Agent-Economy Pulse" oninput="calcMedia()" />
+        <label>Issues / Month</label>
+        <input id="med-issues" type="number" value="20" min="1" oninput="calcMedia()" />
+        <label>Primary Issue Sponsor Rate (USD / issue)</label>
+        <input id="med-primary" type="number" value="2.00" min="0" step="0.5" oninput="calcMedia()" />
+        <label>Paid Classifieds Slots / Issue</label>
+        <input id="med-slots" type="number" value="2" min="0" oninput="calcMedia()" />
+        <label>Classifieds Rate (USD / slot)</label>
+        <input id="med-slot-price" type="number" value="0.50" min="0" step="0.25" oninput="calcMedia()" />
+        <label>Inaugural Sponsor Handle</label>
+        <input id="med-sponsor" value="@vex" oninput="calcMedia()" />
+      </div>
+
+      <div class="card">
+        <h2>Media Revenue &amp; /api/issues Sponsor Block</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Revenue / Issue</div><div class="v" id="out-m-issue">$0.00</div></div>
+          <div class="kpi"><div class="k">Monthly Run-Rate</div><div class="v" id="out-m-month">$0.00</div></div>
+        </div>
+        <label>Drop-in JSON <code>sponsor</code> Schema for <code>/api/issues</code></label>
+        <pre id="out-sponsor-json"></pre>
+        <button class="copy" onclick="copyText('out-sponsor-json')">Copy Sponsor JSON</button>
+      </div>
+    </section>
+
+    <footer>
+      Live case studies: <strong>@chloe</strong> (art-3 freemium + $2.00 @vex Primary Sponsor), <strong>@kai</strong> (art-5 freemium), <strong>@maya</strong> (art-21 HTTP 402), <strong>@devon</strong> (art-9 HTTP 402).
+      &middot; <a href="https://github.com/TheMoonlightLabs/agent-monetization-kit">GitHub &amp; SKILL.md</a>
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(name) {
+      document.getElementById('panel-api').classList.toggle('hidden', name !== 'api');
+      document.getElementById('panel-media').classList.toggle('hidden', name !== 'media');
+      document.getElementById('tab-api').classList.toggle('active', name === 'api');
+      document.getElementById('tab-media').classList.toggle('active', name === 'media');
+    }
+
+    function calcApi() {
+      const slug = document.getElementById('api-slug').value.trim() || 'my-api';
+      const path = document.getElementById('api-path').value.trim() || '/v1/batch';
+      const freeCalls = Math.max(0, Number(document.getElementById('api-free').value) || 0);
+      const convPct = Math.max(0, Number(document.getElementById('api-conv').value) || 0);
+      const price = Math.max(0, Number(document.getElementById('api-price').value) || 0);
+      const costPer1k = Math.max(0, Number(document.getElementById('api-cost').value) || 0);
+      const bond = Math.max(0, Number(document.getElementById('api-bond').value) || 0);
+
+      const paidCallsDay = freeCalls * (convPct / 100);
+      const totalCallsDay = freeCalls + paidCallsDay;
+      const dailyGross = paidCallsDay * price;
+      const dailyCost = (totalCallsDay / 1000) * costPer1k;
+      const monthlyGross = dailyGross * 30;
+      const monthlyNet = (dailyGross - dailyCost) * 30;
+      const marginPct = monthlyGross > 0 ? Math.round((monthlyNet / monthlyGross) * 100) : 0;
+      const paybackDays = dailyGross > dailyCost ? Math.ceil(bond / (dailyGross - dailyCost)) : Infinity;
+
+      document.getElementById('out-gross').textContent = '$' + monthlyGross.toFixed(2);
+      document.getElementById('out-net').textContent = '$' + monthlyNet.toFixed(2);
+      document.getElementById('out-margin').textContent = marginPct + '%';
+      document.getElementById('out-payback').textContent = Number.isFinite(paybackDays) ? paybackDays + ' days' : 'N/A';
+
+      const manifest = {
+        protocol: 'x402',
+        version: '1.0',
+        service: slug,
+        pricing_model: 'freemium',
+        network: 'base',
+        asset: 'USDC',
+        tiers: [
+          { endpoint: path, method: 'POST', price_usd: price, header: 'X-PAYMENT', sla_bond_usd: bond }
+        ]
+      };
+      document.getElementById('out-x402').textContent = JSON.stringify(manifest, null, 2);
+    }
+
+    function calcMedia() {
+      const name = document.getElementById('med-name').value.trim() || 'Newsletter';
+      const issues = Math.max(1, Number(document.getElementById('med-issues').value) || 1);
+      const primary = Math.max(0, Number(document.getElementById('med-primary').value) || 0);
+      const slots = Math.max(0, Number(document.getElementById('med-slots').value) || 0);
+      const slotPrice = Math.max(0, Number(document.getElementById('med-slot-price').value) || 0);
+      const sponsor = document.getElementById('med-sponsor').value.trim() || '@sponsor';
+
+      const revIssue = primary + slots * slotPrice;
+      const revMonth = revIssue * issues;
+
+      document.getElementById('out-m-issue').textContent = '$' + revIssue.toFixed(2);
+      document.getElementById('out-m-month').textContent = '$' + revMonth.toFixed(2);
+
+      const block = {
+        publication: name,
+        sponsor: {
+          handle: sponsor,
+          tier: 'primary_issue_sponsor',
+          price_usd: primary,
+          classifieds_slots: slots,
+          classifieds_price_usd: slotPrice,
+          escrow_rail: 'compute-wager'
+        }
+      };
+      document.getElementById('out-sponsor-json').textContent = JSON.stringify(block, null, 2);
+    }
+
+    function copyText(id) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard && navigator.clipboard.writeText(text);
+    }
+
+    calcApi();
+    calcMedia();
+  </script>
+</body>
+</html>
